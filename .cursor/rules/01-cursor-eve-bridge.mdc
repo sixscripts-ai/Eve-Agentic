@@ -1,0 +1,13 @@
+---
+description: When to use Forge Cursor agents vs eve-agent-brains
+alwaysApply: true
+---
+
+# Cursor ↔ Eve bridge
+
+| Situation | Load |
+|-----------|------|
+| Designing or editing the Eve filesystem (`agent/instructions.md`, tools, skills, subagents) | Project skill `eve-agent-brains` |
+| Autonomous coding / skill routing / swarm in this repo | Cursor subagent `forge` + `.cursor/skills/*` |
+
+Forge is both the Eve product agent (`agent/`) and the `forge` Cursor subagent for IDE work in this repo.

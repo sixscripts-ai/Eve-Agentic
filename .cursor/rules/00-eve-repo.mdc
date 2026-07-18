@@ -1,0 +1,15 @@
+---
+description: Eve-Agentic repo identity — Forge lives under agent/
+alwaysApply: true
+---
+
+# Eve-Agentic repo
+
+This repository's **runtime product agent** is **Forge**, defined under `agent/`:
+
+- Identity / brain: `agent/instructions.md`
+- Tools: `agent/tools/`
+- Skills: `agent/skills/` (e.g. `agent-loop`, `skill-orchestrator`, `backend-forge`, `self-evolution-engine`)
+- Subagents: `agent/subagents/`
+
+Cursor IDE helpers for this repo live under `.cursor/agents/` and `.cursor/skills/`. Prefer those for IDE orchestration; keep Eve runtime identity in `agent/`.
