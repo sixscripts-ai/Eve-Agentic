@@ -1,0 +1,12 @@
+{
+  "runId": "wrun_01KWSAA8P1Q4FWGCA6SD7HKR0C",
+  "hookId": "hook_01KWSAA8P1G5A8K6TNQH7N4NJ8",
+  "token": "wrun_01KWSA53GK1K57X45MM8YDESE0:turn-control:2:inbox",
+  "ownerId": "local-owner",
+  "projectId": "local-project",
+  "environment": "local",
+  "createdAt": "2026-07-05T14:18:30.987Z",
+  "specVersion": 5,
+  "isWebhook": false,
+  "isSystem": false
+}

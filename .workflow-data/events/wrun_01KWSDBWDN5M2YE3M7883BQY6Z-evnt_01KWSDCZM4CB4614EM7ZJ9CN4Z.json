@@ -1,0 +1,12 @@
+{
+  "eventType": "hook_created",
+  "specVersion": 5,
+  "correlationId": "hook_01KWSDBWDN78A5RWJQ7J0FWYXE",
+  "eventData": {
+    "token": "wrun_01KWSDBWDN5M2YE3M7883BQY6Z:turn-control:1",
+    "isWebhook": false
+  },
+  "runId": "wrun_01KWSDBWDN5M2YE3M7883BQY6Z",
+  "eventId": "evnt_01KWSDCZM4CB4614EM7ZJ9CN4Z",
+  "createdAt": "2026-07-05T15:12:25.732Z"
+}

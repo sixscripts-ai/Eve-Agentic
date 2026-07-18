@@ -1,0 +1,41 @@
+{
+  "eventType": "attr_set",
+  "specVersion": 5,
+  "eventData": {
+    "changes": [
+      {
+        "key": "$eve.model",
+        "value": "anthropic/claude-sonnet-5"
+      },
+      {
+        "key": "$eve.input_tokens",
+        "value": "7820"
+      },
+      {
+        "key": "$eve.output_tokens",
+        "value": "590"
+      },
+      {
+        "key": "$eve.cache_read_tokens",
+        "value": "7736"
+      },
+      {
+        "key": "$eve.cache_write_tokens",
+        "value": "82"
+      },
+      {
+        "key": "$eve.tool_count",
+        "value": "14"
+      }
+    ],
+    "writer": {
+      "type": "step",
+      "stepId": "step_01KWSA75AAFKPJ31PKX3TJWZVH",
+      "attempt": 1
+    },
+    "allowReservedAttributes": true
+  },
+  "runId": "wrun_01KWSA75AA95KRJMZ769JF5RQF",
+  "eventId": "evnt_01KWSA7D0GTDBQ1AX6RNQG6WDM",
+  "createdAt": "2026-07-05T14:16:57.104Z"
+}

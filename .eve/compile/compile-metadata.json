@@ -1,0 +1,30 @@
+{
+  "compile": {
+    "moduleMap": {
+      "path": ".eve/compile/module-map.mjs",
+      "sha256": "ff5fbf71762c0ea2aad0920688bc5df422b078ec0bf96f688f5923a099f2c391"
+    }
+  },
+  "discovery": {
+    "diagnostics": {
+      "path": ".eve/discovery/diagnostics.json",
+      "sha256": "b26fc8e66ee943f962b1bab4a790f6a611ce7e6738aa29f83ea53b73cc362c63"
+    },
+    "manifest": {
+      "path": ".eve/discovery/agent-discovery-manifest.json",
+      "sha256": "57d6277c402d94fc1cb50f2bf93a77e9c43b86a8646f269cc959317a2528e952"
+    },
+    "sourceGraphHash": "cb8c4584bc996a845e3caf46c0f495edc86e4015d98fa490b16d10231b42668d",
+    "summary": {
+      "errors": 0,
+      "warnings": 0
+    }
+  },
+  "generator": {
+    "name": "eve",
+    "version": "0.19.0"
+  },
+  "kind": "eve-compile-metadata",
+  "status": "ready",
+  "version": 5
+}

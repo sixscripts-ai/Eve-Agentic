@@ -1,0 +1,12 @@
+{
+  "eventType": "step_started",
+  "specVersion": 5,
+  "correlationId": "step_01KWSBFRVSZ2Q08BGRY2MZZ8S6",
+  "eventData": {
+    "stepName": "step//eve@0.19.0//sendTurnControlStep",
+    "workflowName": "workflow//eve//turnWorkflow"
+  },
+  "runId": "wrun_01KWSBFRVS33EG5PG8F5APHNJH",
+  "eventId": "evnt_01KWSBG09E55ZWABXQV8KYCZD1",
+  "createdAt": "2026-07-05T14:39:07.566Z"
+}

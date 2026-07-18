@@ -1,0 +1,15 @@
+{
+  "eventType": "hook_received",
+  "specVersion": 5,
+  "correlationId": "hook_01KWSA53GKGBFM4CTBGAAFAWTD",
+  "eventData": {
+    "token": "eve:eve:3ba3f8ba-59ec-434c-8845-71e43e1255c6",
+    "payload": {
+      "__type": "Uint8Array",
+      "data": "ZGV2bFt7ImF1dGgiOjEsImtpbmQiOjQsInBheWxvYWRzIjo1LCJyZXF1ZXN0SWQiOi0xfSx7ImF0dHJpYnV0ZXMiOjIsImF1dGhlbnRpY2F0b3IiOjMsInByaW5jaXBhbElkIjozLCJwcmluY2lwYWxUeXBlIjozfSx7fSwibG9jYWwtZGV2IiwiZGVsaXZlciIsWzZdLHsiaW5wdXRSZXNwb25zZXMiOi0xLCJtZXNzYWdlIjo3LCJjb250ZXh0IjotMSwib3V0cHV0U2NoZW1hIjotMX0sIndoYXQgY2FuIHlvdSBkbyJd"
+    }
+  },
+  "runId": "wrun_01KWSA53GK1K57X45MM8YDESE0",
+  "eventId": "evnt_01KWSA759NRZZXZ7FCTF73VKSM",
+  "createdAt": "2026-07-05T14:16:49.205Z"
+}

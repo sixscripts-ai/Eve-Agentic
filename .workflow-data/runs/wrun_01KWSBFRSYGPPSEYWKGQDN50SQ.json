@@ -1,0 +1,26 @@
+{
+  "runId": "wrun_01KWSBFRSYGPPSEYWKGQDN50SQ",
+  "deploymentId": "dpl_local@bundled",
+  "workflowName": "workflow//eve//workflowEntry",
+  "specVersion": 5,
+  "executionContext": {
+    "traceCarrier": {},
+    "workflowCoreVersion": "5.0.0-beta.26",
+    "features": {
+      "encryption": false
+    }
+  },
+  "input": {
+    "__type": "Uint8Array",
+    "data": "enN0ZCi1L/1gAgPdEgC26XolII3oAaA67Yb1cg34yjT8QymSfEI5mJrhoqrtP2vPoMgAGAC4FW4AbwB1AOyQVgyXUIY7408KuceTxu+fXt36dho491j6nE1NLHrsEs4LWfxypjBerJRRYgEmFcDbeAAQQKX0AmYV1x535dS08Nf6S5m5NjF7HjtEW+sVU1gFevwU/pMOQK+IsmN1y8x5/NeakSnswTk4yMthjF++MBDVIdNtdKpNJDVeCWby8eoKEX82YydKwMzYUsaLsdVtA8Os0jgBCgqBsy2zxmPqO6E6bHpgNYLLC2nFTHoMZ5QwYzx+ShUsqxePfaqXWmbQwCGdjvPYevwoI6StngQq/Y4fZ2y4x9TfltwLlPrbjOxZ/WdkpmqZt9FZmuVxULYh7e2NeDgLtDCc45r+FD4ezwItkAPSikfklmZhOGI/mqXhlsbhlzOVNa2FsQ+W2AiZMVITTU0URdyzWLQIhFJrCYKaizxN86idtJCidl1pmmDUirFPKWv1tIxX8eet7XIYD37rs8pj8NavhNfLYZM9UVlxa8Ig24rTjNVi5pzHU/zp1N9m1vyFxPrftvrFk0MN5DC8iSwizTmN1CQpAjUH0t4iD+SaRdN4fjn75Y9ZZeEe9zfs94pZVKEwtv4pZpXHPfbvdzZikc3qqjXoNSogIIKqJnfqKfmmXWNfYyX6AaWIyktBH3HR2NYzteymyIMEcV4CmHJIuDYgWXFmIJMBsLPOsHtR3JuB62UFlTx8RSnZAp54LJXqTLOFqBttPia0gN4FQD89NDhbgw1zIuduOcgCffPFu7WJsgc="
+  },
+  "createdAt": "2026-07-05T14:38:59.905Z",
+  "status": "running",
+  "startedAt": "2026-07-05T14:38:59.909Z",
+  "updatedAt": "2026-07-05T14:38:59.909Z",
+  "attributes": {
+    "$eve.type": "session",
+    "$eve.trigger": "http",
+    "$eve.title": "Hello! List my skills."
+  }
+}

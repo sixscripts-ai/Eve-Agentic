@@ -1,0 +1,12 @@
+{
+  "eventType": "step_started",
+  "specVersion": 5,
+  "correlationId": "step_01KWSBFRSY1E802CW9HRF8QZK8",
+  "eventData": {
+    "stepName": "step//eve@0.19.0//createSessionStep",
+    "workflowName": "workflow//eve//workflowEntry"
+  },
+  "runId": "wrun_01KWSBFRSYGPPSEYWKGQDN50SQ",
+  "eventId": "evnt_01KWSBFRTGDFG6Q8HDD99TQ11K",
+  "createdAt": "2026-07-05T14:38:59.920Z"
+}

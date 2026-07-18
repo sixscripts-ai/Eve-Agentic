@@ -1,0 +1,28 @@
+{
+  "eventType": "run_created",
+  "specVersion": 5,
+  "eventData": {
+    "deploymentId": "dpl_local@bundled",
+    "workflowName": "workflow//eve//workflowEntry",
+    "input": {
+      "__type": "Uint8Array",
+      "data": "enN0ZCi1L/1gIwNtEwAGK30jIE/1DPbPaHvR2sTQsElzED2YBV0xw36e+03DeqkIQBDAogFwAHEAeQD906tb304C5x5Ln7OpiT2PXcJ5pcQv5wvGPzkErRZiI/XIjIh1GR0Qp6JE6COyZ6yqP/KWUohTj7i9zB6uPe7KqSnhr/WXMnNtYtY89oe21iu+YA/n8VP4TyoA3SLKjtUtM+bxX2tGvmANjoFBXg4DNV4JpeLj1fUh/mzFTnRAmbGljJdiq9sFhdljcQEUVIKzLbPoMfV9UB02LbDawOWFtGIG8BjOGMEMevyUIlhWMx77VC+1zCCBQzoZ5rH1+FFGqa2eAir9jh9njNxj6m8DuMcOaQV5BFW4M/6kjns8afzKVK3yNjLJkjQNyrbU3l4IB5M4CeQa1/Sn0OFoEidxGpBaOB6XLAnUiO1YksglS8MvVyprWoliHRxhI2SmNJAUQc3USwRJDWqaqPXinPY4QE1z52AjRa45D2MnoFop9illrZ5W8Sr+vLVdDhW/PFEeqkvTbXSqVUQEDX7rs0dD8NavhNfLYZM9Uflwq0JBthWnGavFzDGPp/jTmS1/pVj/21a/WGJA6IkehmM8itrkRE6TGJE3h+mRGl8Anl/Ofvlj9mC4x/0N+71i9jwuGFv/FLNH4x779zsLkchmddUa9Eqpv63IntV/xi0gIIKoBusGC2TybbsGfe2ViAeUKiqvx7sb7pEXjdh6VstuLwhIxYBEdl4CmHNIsFZkrTgzkGkBsFNn2I0o7s/A4bKCQh6+UUpkAU88lkp3pplC1J02HzOegCAUAO306ODMDGaYFzl1y3EW6JuSTwvRbm0i7AE="
+    },
+    "executionContext": {
+      "traceCarrier": {},
+      "workflowCoreVersion": "5.0.0-beta.26",
+      "features": {
+        "encryption": false
+      }
+    },
+    "attributes": {
+      "$eve.type": "session",
+      "$eve.trigger": "http",
+      "$eve.title": "use the host terminal to list the files in this project"
+    },
+    "allowReservedAttributes": true
+  },
+  "runId": "wrun_01KWSDBWDN5M2YE3M7883BQY6Z",
+  "eventId": "evnt_01KWSDBWDT514XW3M7CP1VS21T",
+  "createdAt": "2026-07-05T15:11:49.690Z"
+}

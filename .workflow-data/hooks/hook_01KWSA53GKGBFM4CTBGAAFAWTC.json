@@ -1,0 +1,12 @@
+{
+  "runId": "wrun_01KWSA53GK1K57X45MM8YDESE0",
+  "hookId": "hook_01KWSA53GKGBFM4CTBGAAFAWTC",
+  "token": "wrun_01KWSA53GK1K57X45MM8YDESE0:auth",
+  "ownerId": "local-owner",
+  "projectId": "local-project",
+  "environment": "local",
+  "createdAt": "2026-07-05T14:15:41.903Z",
+  "specVersion": 5,
+  "isWebhook": false,
+  "isSystem": false
+}

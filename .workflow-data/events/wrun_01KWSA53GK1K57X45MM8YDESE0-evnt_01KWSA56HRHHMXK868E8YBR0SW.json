@@ -1,0 +1,11 @@
+{
+  "eventType": "hook_disposed",
+  "specVersion": 5,
+  "correlationId": "hook_01KWSA53GKGBFM4CTBGAAFAWTE",
+  "eventData": {
+    "token": "wrun_01KWSA53GK1K57X45MM8YDESE0:turn-control:0"
+  },
+  "runId": "wrun_01KWSA53GK1K57X45MM8YDESE0",
+  "eventId": "evnt_01KWSA56HRHHMXK868E8YBR0SW",
+  "createdAt": "2026-07-05T14:15:44.952Z"
+}

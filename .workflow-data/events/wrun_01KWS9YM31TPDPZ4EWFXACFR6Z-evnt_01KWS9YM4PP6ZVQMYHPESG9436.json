@@ -1,0 +1,16 @@
+{
+  "eventType": "step_completed",
+  "specVersion": 5,
+  "correlationId": "step_01KWS9YM31PP354J6NN03329C8",
+  "eventData": {
+    "stepName": "step//eve@0.19.0//dispatchTurnStep",
+    "workflowName": "workflow//eve//workflowEntry",
+    "result": {
+      "__type": "Uint8Array",
+      "data": "ZGV2bFt7InJ1bklkIjoxfSwid3J1bl8wMUtXUzlZTTRDWVNKVjk1RDFGRllQTlc5WSJd"
+    }
+  },
+  "runId": "wrun_01KWS9YM31TPDPZ4EWFXACFR6Z",
+  "eventId": "evnt_01KWS9YM4PP6ZVQMYHPESG9436",
+  "createdAt": "2026-07-05T14:12:09.494Z"
+}

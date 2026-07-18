@@ -1,0 +1,13 @@
+{
+  "eventType": "run_completed",
+  "specVersion": 5,
+  "eventData": {
+    "output": {
+      "__type": "Uint8Array",
+      "data": "ZGV2bC0x"
+    }
+  },
+  "runId": "wrun_01KWSA53JZFHMH9SG485J1SN7X",
+  "eventId": "evnt_01KWSA56HVXWGCX61YXCRR28TM",
+  "createdAt": "2026-07-05T14:15:44.955Z"
+}

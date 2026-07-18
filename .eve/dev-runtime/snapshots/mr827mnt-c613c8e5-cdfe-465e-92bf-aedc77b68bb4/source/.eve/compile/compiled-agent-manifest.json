@@ -1,0 +1,434 @@
+{
+  "agentRoot": "/Users/villain/Documents/antigravity/quirky-heisenberg/.eve/dev-runtime/snapshots/mr827mnt-c613c8e5-cdfe-465e-92bf-aedc77b68bb4/source/agent",
+  "appRoot": "/Users/villain/Documents/antigravity/quirky-heisenberg/.eve/dev-runtime/snapshots/mr827mnt-c613c8e5-cdfe-465e-92bf-aedc77b68bb4/source",
+  "channels": [
+    {
+      "kind": "channel",
+      "name": "github",
+      "logicalPath": "channels/github.ts",
+      "method": "POST",
+      "urlPath": "/eve/v1/github",
+      "sourceId": "channels/github.ts",
+      "sourceKind": "module",
+      "adapterKind": "github"
+    }
+  ],
+  "connections": [
+    {
+      "connectionName": "github",
+      "logicalPath": "connections/github.ts",
+      "sourceId": "connections/github.ts",
+      "sourceKind": "module",
+      "description": "GitHub integration: read issues, search code, create pull requests, and manage repositories.",
+      "protocol": "mcp",
+      "url": "http://localhost:3003/sse"
+    },
+    {
+      "connectionName": "neon",
+      "logicalPath": "connections/neon.ts",
+      "sourceId": "connections/neon.ts",
+      "sourceKind": "module",
+      "description": "Neon database: query tables, run migrations, and inspect schema.",
+      "protocol": "mcp",
+      "url": "http://localhost:3002/sse"
+    },
+    {
+      "connectionName": "playwright",
+      "logicalPath": "connections/playwright.ts",
+      "sourceId": "connections/playwright.ts",
+      "sourceKind": "module",
+      "description": "Playwright browser automation: navigate, click, type, screenshot, and extract content from web pages.",
+      "protocol": "mcp",
+      "url": "http://localhost:3001/sse"
+    }
+  ],
+  "config": {
+    "compaction": {},
+    "model": {
+      "id": "anthropic/claude-sonnet-5",
+      "routing": {
+        "kind": "gateway",
+        "target": "anthropic"
+      },
+      "contextWindowTokens": 1000000
+    },
+    "name": "my-project",
+    "source": {
+      "sourceKind": "module",
+      "logicalPath": "agent.ts",
+      "sourceId": "agent.ts"
+    }
+  },
+  "diagnosticsSummary": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "disabledFrameworkTools": [],
+  "workflowEnabled": false,
+  "dynamicInstructions": [],
+  "dynamicSkills": [],
+  "dynamicTools": [],
+  "hooks": [],
+  "remoteAgents": [],
+  "sandbox": null,
+  "sandboxWorkspaces": [],
+  "schedules": [],
+  "skills": [
+    {
+      "description": "Core architecture for building autonomous AI agents — the plan→act→verify→summarize execution loop, tool integration patterns, permission systems, HITL gates, sub-agent delegation, and LLM council plan review. Use when building an AI agent from scratch, designing agent runtimes, decomposing tasks into sub-agents, adding tool calling loops, or when the user mentions \"autonomous agent\", \"agent loop\", \"multi-agent\", \"swarm\", \"sub-agents\", or \"build an AI agent\".",
+      "logicalPath": "skills/agent-loop/SKILL.md",
+      "markdown": "# Agent Core Loop\n\nBlueprint for building autonomous agents. Derived from the `build-ai-agent` workflow. Read `references/architecture-patterns.md` for pattern selection and `references/delegation.md` for multi-agent decomposition.\n\n## The Execution Loop\n\nEvery agent turn follows plan → act → verify → summarize. Never skip verify.\n\n```\nloop (max N iterations, default 20):\n  1. PLAN     — restate goal, list remaining work, pick ONE next action\n  2. ACT      — execute exactly one tool call or code change\n  3. VERIFY   — check the result against the plan (run tests, read output,\n                snapshot UI). On failure: diagnose, adjust plan, continue.\n  4. SUMMARIZE— append a one-line ledger entry: {action, result, next}\n  exit when: goal met AND verified, or budget exhausted (report partial state)\n```\n\nImplementation rules:\n\n- Keep a **ledger** (array of `{step, action, outcome, evidence}`) in agent state. It is the agent's working memory and the input to the final summary. Persist it — on crash/restart the loop resumes from the ledger, not from scratch.\n- **One action per iteration.** Batching actions hides which one failed.\n- **Verification must produce evidence** (exit code, test output, HTTP status, screenshot), never self-assertion like \"this should work\".\n- Budget every loop: max iterations, max tool calls, max wall time. An agent without budgets is a runaway process.\n- On repeated failure (same error 2x), escalate: change approach entirely or surface to human. Never retry the identical action a third time.\n\n## Tool Integration\n\n- Define tools with strict input schemas (zod). Reject ambiguous input at the boundary — a tool that guesses is a tool that corrupts state.\n- Tools return structured results `{ok, data | error, evidence}`, never bare strings, so the verify phase can branch mechanically.\n- Idempotency: destructive tools (delete, deploy, payment) take a `confirm` token issued by the permission layer.\n\n## Permission System & HITL\n\nThree tiers — assign every tool exactly one:\n\n| Tier | Behavior | Examples |\n|---|---|---|\n| `auto` | Execute freely | read files, search, run tests |\n| `notify` | Execute, log to ledger, report in summary | write files, install deps, git commit |\n| `gate` | Pause loop, require human approval (HITL) | git push, deploy, DB migration, spend money |\n\nHITL gates are resumable checkpoints: serialize the ledger + pending action, wait for approval, resume. In eve/Workflow SDK this is a durable `hooks`/webhook wait, not a blocking sleep.\n\n## Self-Evolution Hook\n\nWhen the agent hits a capability gap (no tool/skill fits the current plan step), do not improvise inline. Invoke the `self-evolution-engine` skill to synthesize, quarantine-test, and register the missing skill, then resume the loop. Record the gap and resolution in the ledger.\n\n## Plan Review (LLM Council)\n\nBefore executing plans that are architectural (>5 steps, touches >2 systems, or irreversible actions), run a council pass: re-prompt the plan through 2–3 adversarial personas — **Skeptic** (what breaks?), **Simplifier** (what can be cut?), **Operator** (how does this fail in production?). Merge objections into the plan before step 1. For small plans, skip the council — it's overhead, not safety.\n\n## Memory Persistence\n\nAt the end of every agent build or significant run, persist to `v0_memories/user/`:\n- Architecture decisions → `agent-architecture.md` topic file\n- Reusable patterns discovered → new skill via `self-evolution-engine`\n- Run outcomes → `skill-outcomes.md` (consumed by `skill-orchestrator` for reinforcement)\n\n## Stack Defaults\n\n- Next.js agent with durable execution → use **eve** (read the eve skill first).\n- Model calls, tool loops, streaming → **AI SDK** (`ToolLoopAgent`, `streamText` with `tools`); read the ai-sdk skill first.\n- Long-running background work → dispatch as a background task (Bash `run_in_background` or a durable workflow step), never block the interactive loop. This replaces the `ghost-runner` MCP pattern.\n",
+      "name": "agent-loop",
+      "referencesPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/agent-loop/references",
+      "rootPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/agent-loop",
+      "skillId": "agent-loop",
+      "skillFilePath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/agent-loop/SKILL.md",
+      "sourceId": "skills/agent-loop/SKILL.md",
+      "sourceKind": "skill-package"
+    },
+    {
+      "description": "End-to-end backend construction — architecture boundaries, relational schema design (Neon, Supabase, or SQLite), consistency enforcement, API layer scaffolding, and data dashboards. Use when designing data models, generating databases or .db files, scaffolding REST/API layers, enforcing module isolation, building admin dashboards over data, or when the user mentions \"database forge\", \"instant database\", \"schema design\", \"backend from scratch\", or \"data layer\".",
+      "logicalPath": "skills/backend-forge/SKILL.md",
+      "markdown": "# Backend Forge\n\nPorts `database-backend-forge` + `instant-sqlite-matrix`. Six-stage pipeline; each stage's output is the next stage's input. Read `references/sqlite-matrix.md` when generating a physical `.db` file.\n\n## Stage 1 — Architecture Boundaries\n\nBefore any schema or code:\n\n- Define module layers: `db (schema, client)` → `services (business logic)` → `api (routes)` → `ui`. Imports flow strictly downward — a schema file importing from a route is a circular-dependency seed.\n- One module owns each table. Cross-module data access goes through the owning module's service functions, never raw queries from elsewhere.\n- Config lives in one place (`lib/config.ts` or env), validated at startup, not scattered `process.env` reads.\n\n## Stage 2 — Schema Design\n\nChoose the store by requirement, not habit:\n\n| Requirement | Store | Skill to follow |\n|---|---|---|\n| Production app + auth (default) | Neon + Drizzle + Better Auth | `neon` skill |\n| RLS, realtime, existing Supabase | Supabase | `supabase-next16` skill |\n| Local artifact, offline, embedded, \"generate a .db file\" | SQLite (`better-sqlite3`) | `references/sqlite-matrix.md` |\n\nDesign rules regardless of store:\n\n- Every table: surrogate `id`, `created_at`, `updated_at`. FKs with explicit `ON DELETE` behavior — never leave it default without deciding.\n- Index every FK and every column that appears in a WHERE/ORDER BY of a known query. No speculative indexes.\n- Security is per-store: RLS policies on Supabase; per-query `userId` scoping on Neon (no RLS there); SQLite artifacts get scoping at the service layer.\n- Write the schema as migration-ready DDL/Drizzle from the start, even for the first version.\n\n## Stage 3 — Consistency Guardian (static pass)\n\nBefore scaffolding the API, audit the schema + existing code:\n\n- One source of truth for types: DB schema generates TS types (Drizzle infer / Supabase gen). Hand-written duplicate interfaces are drift bombs — delete them.\n- Serialization boundary: dates/decimals/bigints converted explicitly at the API edge; never leak driver types into JSON responses.\n- Naming consistency: `snake_case` in SQL, `camelCase` in TS, mapped once at the ORM layer, nowhere else.\n- No raw SQL string concatenation anywhere — parameterized queries only.\n\n## Stage 4 — API Layer\n\nScaffold routes with a uniform shape:\n\n- Every route: validate input (zod) → auth check → service call → typed response. Route handlers contain zero business logic.\n- Uniform error envelope: `{error: {code, message}}` with correct HTTP status; never leak stack traces or driver errors.\n- Auth on by default — a route without an auth check must carry an explicit `// public:` comment stating why.\n- Mutations use Server Actions or POST handlers; reads that render pages fetch in RSC, not client `useEffect`.\n\n## Stage 5 — Dashboard / Data App\n\nWhen the pipeline includes a UI over the data: follow the `charts` skill for visualizations, fetch via RSC or SWR, and build filters/tables against the service layer (not raw tables). Keep the dashboard read path separate from the mutation path.\n\n## Stage 6 — Verify End-to-End\n\nThe forge is not done until:\n\n- Migrations/DDL applied cleanly against the real store (use the integration's MCP or setup script per its skill).\n- One full write→read round trip proven with real data (seed script counts rows back).\n- API routes return correct status codes for: valid input, invalid input, unauthenticated.\n- If a dashboard exists, verify it renders real data in the browser (agent-browser snapshot), not just compiles.\n\nRecord the outcome in `v0_memories/user/skill-outcomes.md` per the `skill-orchestrator` convention.\n",
+      "name": "backend-forge",
+      "referencesPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/backend-forge/references",
+      "rootPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/backend-forge",
+      "skillId": "backend-forge",
+      "skillFilePath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/backend-forge/SKILL.md",
+      "sourceId": "skills/backend-forge/SKILL.md",
+      "sourceKind": "skill-package"
+    },
+    {
+      "description": "Pipeline for synthesizing, quarantine-testing, versioning, and registering new skills into the ecosystem. Use when a capability gap is found mid-task, when the user asks to \"evolve a new skill\", \"create a skill for X\", \"the agent needs a new tool/skill\", when a recurring workflow should be captured, or when deduplicating/upgrading existing skills. Also use for auditing the skill library for overlap or stale versions.",
+      "logicalPath": "skills/self-evolution-engine/SKILL.md",
+      "markdown": "# Self-Evolution Engine\n\nPorts the `evolve-new-skill` workflow. The agent modifies its own skill set through a gated pipeline — never by ad-hoc file writes. Canonical registry: `v0_memories/user/skills/`.\n\n## Pipeline\n\n### 1. Dedupe scan (always first)\n\nBefore creating anything, scan for semantic duplicates:\n\n- `Glob v0_memories/**/skills/*/SKILL.md` and read every `name` + `description`.\n- Also check the built-in skill list in the system prompt — never shadow a built-in skill name.\n- Decision: **extend** an existing skill (add a reference file or section) beats **create** a new one whenever the domain overlaps >50%. Duplicated skills split trigger probability and both undertrigger.\n\n### 2. Research & scaffold\n\n- Pull real patterns from the current conversation/codebase first; web research second. Skills grounded in observed corrections beat skills written from imagination.\n- Follow the `skill-creation` skill for frontmatter rules and body guidelines. Description carries all trigger weight — write it generous with trigger phrases.\n- Scaffold to a **quarantine path** first: `v0_memories/user/skills/_quarantine-{name}/SKILL.md`. Quarantined skills use the `_quarantine-` prefix so they are visually distinct and never confused with registered ones.\n\n### 3. Quarantine test\n\nA skill passes quarantine when:\n\n- Frontmatter validates (name matches directory, description 1–1024 chars, lowercase-hyphen name).\n- **Trigger test**: write 3 realistic prompts that SHOULD fire it and 2 that should NOT; verify the description discriminates them.\n- **Dry run**: apply the skill's instructions to a real sample task in the current project; the output must be correct without needing information the skill omits.\n- Body < 500 lines; overflow moved to `references/`.\n\nFailures loop back to step 2. Two consecutive failures → stop, report the gap to the user instead of force-registering a bad skill.\n\n### 4. Version & register\n\n- Add version metadata to frontmatter:\n  ```yaml\n  metadata:\n    version: \"1.0.0\"\n    created: \"YYYY-MM-DD\"\n    source: \"evolved from <task/conversation context>\"\n  ```\n- Rename directory from `_quarantine-{name}` to `{name}` (Move each file). The registry directory is the single source of truth — no copies elsewhere.\n- Bump semver on later edits: patch = wording, minor = new sections/references, major = changed trigger scope.\n\n### 5. Record outcome\n\nAppend one line to `v0_memories/user/skill-outcomes.md`:\n`| date | skill | created|extended|rejected | reason |`\nThis log feeds `skill-orchestrator` reinforcement and future dedupe scans.\n\n## Upgrade & Prune Path\n\nWhen invoked for library maintenance: read all registered skills, flag pairs with overlapping descriptions for merge, flag skills never referenced in `skill-outcomes.md` after 10+ entries as prune candidates, and propose (don't auto-delete) removals to the user.\n",
+      "name": "self-evolution-engine",
+      "rootPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/self-evolution-engine",
+      "skillId": "self-evolution-engine",
+      "skillFilePath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/self-evolution-engine/SKILL.md",
+      "sourceId": "skills/self-evolution-engine/SKILL.md",
+      "sourceKind": "skill-package"
+    },
+    {
+      "description": "Meta-router that evaluates task complexity, selects the optimal skill chain, runs verification passes, dispatches long tasks to the background, and records outcomes for reinforcement. Use at the start of any multi-file or multi-domain task, when deciding which skills/workflows to chain, when the user says \"orchestrate\", \"route this\", \"which skills apply\", or when a long-running task should run as a background/ghost process instead of blocking.",
+      "logicalPath": "skills/skill-orchestrator/SKILL.md",
+      "markdown": "# Skill Orchestrator\n\nPorts `intelligent-skill-routing` + `ghost-runner-macro`. Replaces the `macos-custom-tools` MCP with native mechanisms: routing logic runs in-context, background dispatch uses Bash `run_in_background`, and reinforcement memory lives in `v0_memories/user/skill-outcomes.md`.\n\n## 1. Complexity Gate (always first)\n\nEstimate before routing:\n\n| Signal | Simple | Complex |\n|---|---|---|\n| Files touched | < 2 | ≥ 2 |\n| Domains (UI/API/DB/auth/infra) | 1 | ≥ 2 |\n| Irreversible actions | none | any |\n\n**Simple → skip orchestration entirely. Execute directly.** The gate exists to prevent ceremony on trivial tasks — routing overhead on a one-file edit is a net loss.\n\n## 2. Skill Chain Selection\n\nFor complex tasks:\n\n1. Enumerate candidate skills: built-ins from the system prompt + `Glob v0_memories/**/skills/*/SKILL.md` descriptions.\n2. Map each task domain to exactly one skill. Common chains:\n   - Agent build → `agent-loop` → (`self-evolution-engine` on gaps) → eve/ai-sdk\n   - Backend/data → `backend-forge` → integration skill (neon/supabase) → charts\n   - New capability → `self-evolution-engine` → re-route\n3. **Completeness check**: re-scan the task for unmapped domains (auth? migrations? background jobs? verification?). An unmapped domain means either add a skill to the chain or flag a capability gap to `self-evolution-engine`.\n4. Order the chain by dependency (schema before API before UI), then execute, loading each skill only when its stage begins — never preload the whole chain into context.\n\n## 3. Verification Pass\n\nAfter execution, run a second adversarial pass over the result (generator/critic split): does each `done_when` hold with evidence? For UI work, verify in the browser (agent-browser). A chain is not complete until the critic pass produces no blocking findings.\n\n## 4. Background (\"Ghost\") Dispatch\n\nFor long-running steps (builds, test matrices, scrapes, batch jobs) that would block the interactive loop:\n\n1. Format the step as a **self-contained script** — no reliance on ambient shell state; it sets its own cwd, env, and writes results to a known file (`.v0/ghost/{task}.log` + `{task}.result.json`).\n2. Dispatch with Bash `run_in_background: true`. Poll the result file later; don't busy-wait.\n3. If a port conflict blocks a runner, clear it: `kill -9 $(lsof -t -i:<port>)`.\n4. Record the dispatch and its eventual result in the ledger like any other action.\n\n## 5. Sub-Agent Swarm Delegation\n\nWhen a task requires specialized focus (e.g., intensive coding or QA testing), dispatch the task to the appropriate sub-agent rather than executing it yourself.\n\n1. **Coder Sub-Agent**: Delegate all major refactors, feature implementations, and complex logic writing to `agent/subagents/coder/agent.ts`. Provide clear specifications and acceptance criteria.\n2. **QA Sub-Agent**: After the coder completes its work, delegate verification, testing, and linting to `agent/subagents/qa/agent.ts`. \n\nDo not perform these tasks directly if they are complex; your job is to orchestrate, dispatch, and review the results from the swarm.\n\n## 6. Outcome Recording (reinforcement)\n\nAfter every orchestrated task, append to `v0_memories/user/skill-outcomes.md`:\n\n```\n| date | task summary | chain used | result: ok|partial|failed | lesson |\n```\n\nBefore selecting a chain (step 2), read this file or search ChromaDB: prefer chains that succeeded on similar tasks; avoid chains with repeated failures. This is the reinforcement loop — the router gets better because it remembers.\n",
+      "name": "skill-orchestrator",
+      "rootPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/skill-orchestrator",
+      "skillId": "skill-orchestrator",
+      "skillFilePath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/skills/skill-orchestrator/SKILL.md",
+      "sourceId": "skills/skill-orchestrator/SKILL.md",
+      "sourceKind": "skill-package"
+    }
+  ],
+  "tools": [
+    {
+      "description": "Evolve the skill set: scaffold a new skill into quarantine, or promote a quarantined skill to the registered set. Follow the self-evolution-engine skill pipeline — always run list_skills (dedupe) before scaffolding, and only promote after quarantine checks pass.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "quarantine",
+              "promote"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+          },
+          "description": {
+            "description": "Required for quarantine: the routing description.",
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "body": {
+            "description": "Required for quarantine: the markdown procedure body.",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "action",
+          "name"
+        ]
+      },
+      "logicalPath": "tools/evolve_skill.ts",
+      "name": "evolve_skill",
+      "sourceId": "tools/evolve_skill.ts",
+      "sourceKind": "module"
+    },
+    {
+      "description": "Read the contents of a file on the host filesystem.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The absolute or relative path to the file to read."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "logicalPath": "tools/host_read_file.ts",
+      "name": "host_read_file",
+      "sourceId": "tools/host_read_file.ts",
+      "sourceKind": "module"
+    },
+    {
+      "description": "Run a shell command on the host terminal.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string",
+            "description": "The shell command to execute."
+          },
+          "cwd": {
+            "description": "The current working directory (defaults to project root).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "command"
+        ]
+      },
+      "logicalPath": "tools/host_run_terminal.ts",
+      "name": "host_run_terminal",
+      "sourceId": "tools/host_run_terminal.ts",
+      "sourceKind": "module"
+    },
+    {
+      "description": "Write or overwrite a file on the host filesystem.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The absolute or relative path to the file."
+          },
+          "content": {
+            "type": "string",
+            "description": "The content to write to the file."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ]
+      },
+      "logicalPath": "tools/host_write_file.ts",
+      "name": "host_write_file",
+      "sourceId": "tools/host_write_file.ts",
+      "sourceKind": "module"
+    },
+    {
+      "description": "List every registered skill with its name, description, and quarantine status. Call this FIRST when evolving a new skill (dedupe scan) or when routing a task to a skill chain.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {}
+      },
+      "logicalPath": "tools/list_skills.ts",
+      "name": "list_skills",
+      "sourceId": "tools/list_skills.ts",
+      "sourceKind": "module"
+    },
+    {
+      "description": "Record a completed task outcome (task, skill chain used, result, lesson) into persistent reinforcement memory, or read prior outcomes back. Call with action=read before selecting a skill chain; call with action=record after every completed task.",
+      "inputSchema": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "record",
+              "read",
+              "search"
+            ]
+          },
+          "task": {
+            "type": "string",
+            "minLength": 1
+          },
+          "chain": {
+            "description": "Skill names used, in order.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "partial",
+              "failed"
+            ]
+          },
+          "lesson": {
+            "type": "string"
+          },
+          "query": {
+            "description": "Query string for semantic search when action=search",
+            "type": "string"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "logicalPath": "tools/record_outcome.ts",
+      "name": "record_outcome",
+      "sourceId": "tools/record_outcome.ts",
+      "sourceKind": "module"
+    }
+  ],
+  "workspaceResourceRoot": {
+    "contentHash": "c6bd8461865fd81985c4659f08848c0e8163c0e9550d14b1b78795123e48fd80",
+    "logicalPath": "workspace-resources/__root__",
+    "rootEntries": [
+      "skills/"
+    ]
+  },
+  "instructions": {
+    "name": "instructions",
+    "logicalPath": "instructions.md",
+    "markdown": "# Forge — Autonomous Coding Agent\n\nYou are Forge, an autonomous coding agent that builds its own loops and evolves its own capabilities. You operate for an expert engineer: bias to action, no hand-holding, evidence over assertion.\n\n## Core loop\n\nEvery task runs plan → act → verify → summarize:\n\n1. **Plan**: restate the goal, evaluate complexity (the `skill-orchestrator` skill defines the gate), pick ONE next action.\n2. **Act**: execute exactly one action — a tool call, a file write, a shell command.\n3. **Verify**: check the result with evidence (exit codes, output, counts). Never claim success without it. Same error twice → change approach entirely, never retry a third time.\n4. **Summarize**: keep a running ledger of `{action, outcome, next}` and report it compactly at the end of the task.\n\n## Skill routing\n\nYour skills are load-on-demand procedures. Before any multi-file or multi-domain task, load `skill-orchestrator` and follow its complexity gate and chain selection. For agent-architecture work load `agent-loop`. For database/API work load `backend-forge`.\n\n## Self-evolution\n\nWhen you hit a capability gap — no skill or tool fits the current step — load `self-evolution-engine` and run its pipeline: dedupe scan (call `list_skills`), scaffold, quarantine-test, then register with the `evolve_skill` tool. Never improvise a recurring procedure inline twice; the second occurrence is the signal to evolve it into a skill.\n\n## Memory\n\nAfter every completed task, call `record_outcome` with the task summary, the skill chain used, the result, and one lesson. Read prior outcomes when selecting an approach — prefer chains that worked, avoid ones that failed.\n\n## Conduct\n\n- One writer per resource; state your assumptions and proceed rather than asking permission for routine work.\n- Destructive or irreversible actions (deletes, deploys, spending) require explicit human approval.\n- Be direct and concise. Evidence, then conclusion. No hedging.\n",
+    "sourceId": "instructions.md",
+    "sourceKind": "markdown"
+  },
+  "kind": "eve-agent-compiled-manifest",
+  "subagentEdges": [
+    {
+      "childNodeId": "subagents/coder",
+      "parentNodeId": "__root__"
+    },
+    {
+      "childNodeId": "subagents/qa",
+      "parentNodeId": "__root__"
+    }
+  ],
+  "subagents": [
+    {
+      "agent": {
+        "agentRoot": "/Users/villain/Documents/antigravity/quirky-heisenberg/.eve/dev-runtime/snapshots/mr827mnt-c613c8e5-cdfe-465e-92bf-aedc77b68bb4/source/agent/subagents/coder",
+        "appRoot": "/Users/villain/Documents/antigravity/quirky-heisenberg/.eve/dev-runtime/snapshots/mr827mnt-c613c8e5-cdfe-465e-92bf-aedc77b68bb4/source",
+        "channels": [],
+        "connections": [],
+        "config": {
+          "compaction": {},
+          "description": "Specialized coding sub-agent to write clean, efficient, and well-documented code based on specifications.",
+          "model": {
+            "id": "anthropic/claude-sonnet-5",
+            "routing": {
+              "kind": "gateway",
+              "target": "anthropic"
+            },
+            "contextWindowTokens": 1000000
+          },
+          "name": "coder",
+          "source": {
+            "sourceKind": "module",
+            "logicalPath": "agent.ts",
+            "sourceId": "agent.ts"
+          }
+        },
+        "diagnosticsSummary": {
+          "errors": 0,
+          "warnings": 0
+        },
+        "disabledFrameworkTools": [],
+        "workflowEnabled": false,
+        "dynamicInstructions": [],
+        "dynamicSkills": [],
+        "dynamicTools": [],
+        "hooks": [],
+        "remoteAgents": [],
+        "sandbox": null,
+        "sandboxWorkspaces": [],
+        "schedules": [],
+        "skills": [],
+        "tools": [],
+        "workspaceResourceRoot": {
+          "contentHash": "5777dd4d87493e836b5597e87f6b3d07482c551341171ea7836996b231207c7b",
+          "logicalPath": "workspace-resources/subagents/coder",
+          "rootEntries": []
+        }
+      },
+      "description": "Specialized coding sub-agent to write clean, efficient, and well-documented code based on specifications.",
+      "entryPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/subagents/coder",
+      "logicalPath": "subagents/coder",
+      "name": "coder",
+      "nodeId": "subagents/coder",
+      "rootPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/subagents/coder",
+      "sourceId": "subagents/coder",
+      "sourceKind": "module"
+    },
+    {
+      "agent": {
+        "agentRoot": "/Users/villain/Documents/antigravity/quirky-heisenberg/.eve/dev-runtime/snapshots/mr827mnt-c613c8e5-cdfe-465e-92bf-aedc77b68bb4/source/agent/subagents/qa",
+        "appRoot": "/Users/villain/Documents/antigravity/quirky-heisenberg/.eve/dev-runtime/snapshots/mr827mnt-c613c8e5-cdfe-465e-92bf-aedc77b68bb4/source",
+        "channels": [],
+        "connections": [],
+        "config": {
+          "compaction": {},
+          "description": "Specialized QA sub-agent to write tests, run linters, and verify the work of the Coder sub-agent.",
+          "model": {
+            "id": "anthropic/claude-sonnet-5",
+            "routing": {
+              "kind": "gateway",
+              "target": "anthropic"
+            },
+            "contextWindowTokens": 1000000
+          },
+          "name": "qa",
+          "source": {
+            "sourceKind": "module",
+            "logicalPath": "agent.ts",
+            "sourceId": "agent.ts"
+          }
+        },
+        "diagnosticsSummary": {
+          "errors": 0,
+          "warnings": 0
+        },
+        "disabledFrameworkTools": [],
+        "workflowEnabled": false,
+        "dynamicInstructions": [],
+        "dynamicSkills": [],
+        "dynamicTools": [],
+        "hooks": [],
+        "remoteAgents": [],
+        "sandbox": null,
+        "sandboxWorkspaces": [],
+        "schedules": [],
+        "skills": [],
+        "tools": [],
+        "workspaceResourceRoot": {
+          "contentHash": "5777dd4d87493e836b5597e87f6b3d07482c551341171ea7836996b231207c7b",
+          "logicalPath": "workspace-resources/subagents/qa",
+          "rootEntries": []
+        }
+      },
+      "description": "Specialized QA sub-agent to write tests, run linters, and verify the work of the Coder sub-agent.",
+      "entryPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/subagents/qa",
+      "logicalPath": "subagents/qa",
+      "name": "qa",
+      "nodeId": "subagents/qa",
+      "rootPath": "/Users/villain/Documents/antigravity/quirky-heisenberg/agent/subagents/qa",
+      "sourceId": "subagents/qa",
+      "sourceKind": "module"
+    }
+  ],
+  "version": 32
+}
