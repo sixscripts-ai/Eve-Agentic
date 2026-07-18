@@ -1,6 +1,5 @@
-# Skill outcomes (reinforcement)
+# Moved
 
-Append one row after each orchestrated task:
+Canonical reinforcement log: [`agent/memory/skill-outcomes.md`](../../agent/memory/skill-outcomes.md)
 
-| date | task summary | chain used | result: ok\|partial\|failed | lesson |
-|------|--------------|------------|------------------------------|--------|
+Do not append here — Cursor adapters and Eve `record_outcome` share that single file.

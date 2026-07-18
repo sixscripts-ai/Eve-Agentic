@@ -37,7 +37,7 @@ Follow create-skill frontmatter rules (`name`, `description` with triggers). Kee
 
 ### 4. Register
 
-Rename `_quarantine-{name}` → `{name}`. If the skill changes Forge product behavior, also update Eve `agent/` (or the Cursor mirror) so the two stay aligned. Log to `.cursor/memory/skill-outcomes.md`.
+Rename `_quarantine-{name}` → `{name}`. If the skill changes Forge product behavior, also update Eve `agent/` (or the Cursor mirror) so the two stay aligned. Log to `agent/memory/skill-outcomes.md`.
 
 ### 5. Prune (maintenance only)
 

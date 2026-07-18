@@ -54,7 +54,7 @@ Orchestrate, dispatch, re-verify — do not absorb their jobs on complex tasks.
 
 ## 6. Outcome recording
 
-Append to `.cursor/memory/skill-outcomes.md`:
+Append to `agent/memory/skill-outcomes.md` (shared with Eve `record_outcome`):
 
 ```
 | date | task summary | chain used | result: ok|partial|failed | lesson |

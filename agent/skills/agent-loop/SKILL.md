@@ -62,10 +62,10 @@ Before executing plans that are architectural (>5 steps, touches >2 systems, or 
 
 ## Memory Persistence
 
-At the end of every agent build or significant run, persist to `v0_memories/user/`:
+At the end of every agent build or significant run, persist to `agent/memory/`:
 - Architecture decisions → `agent-architecture.md` topic file
-- Reusable patterns discovered → new skill via `self-evolution-engine`
-- Run outcomes → `skill-outcomes.md` (consumed by `skill-orchestrator` for reinforcement)
+- Reusable patterns discovered → new skill via `self-evolution-engine` (`agent/skills/`)
+- Run outcomes → `skill-outcomes.md` via `record_outcome` (consumed by `skill-orchestrator` for reinforcement)
 
 ## Stack Defaults
 

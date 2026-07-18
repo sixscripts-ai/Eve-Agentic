@@ -47,7 +47,7 @@ Hand each subagent a **task spec**: `goal`, `owns`, `must_not_touch`, `done_when
 
 ## Memory
 
-After completed tasks, append one line to `.cursor/memory/skill-outcomes.md`:
+After completed tasks, append one line to `agent/memory/skill-outcomes.md` (same file the Eve `record_outcome` tool uses):
 
 ```
 | date | task summary | chain used | result: ok|partial|failed | lesson |

@@ -1,6 +1,11 @@
 ---
 name: agent-loop
 description: Core architecture for building autonomous AI agents — the plan→act→verify→summarize execution loop, tool integration patterns, permission systems, HITL gates, sub-agent delegation, and LLM council plan review. Use when building an AI agent from scratch, designing agent runtimes, decomposing tasks into sub-agents, adding tool calling loops, or when the user mentions "autonomous agent", "agent loop", "multi-agent", "swarm", "sub-agents", or "build an AI agent".
+license: MIT
+compatibility: No special requirements
+metadata:
+  author: villain
+  version: "1.0"
 ---
 
 # Agent Core Loop
@@ -57,10 +62,10 @@ Before executing plans that are architectural (>5 steps, touches >2 systems, or 
 
 ## Memory Persistence
 
-At the end of every agent build or significant run, persist to `v0_memories/user/`:
+At the end of every agent build or significant run, persist to `agent/memory/`:
 - Architecture decisions → `agent-architecture.md` topic file
-- Reusable patterns discovered → new skill via `self-evolution-engine`
-- Run outcomes → `skill-outcomes.md` (consumed by `skill-orchestrator` for reinforcement)
+- Reusable patterns discovered → new skill via `self-evolution-engine` (`agent/skills/`)
+- Run outcomes → `skill-outcomes.md` via `record_outcome` (consumed by `skill-orchestrator` for reinforcement)
 
 ## Stack Defaults
 

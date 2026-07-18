@@ -1,11 +1,16 @@
 ---
 name: skill-orchestrator
 description: Meta-router that evaluates task complexity, selects the optimal skill chain, runs verification passes, dispatches long tasks to the background, and records outcomes for reinforcement. Use at the start of any multi-file or multi-domain task, when deciding which skills/workflows to chain, when the user says "orchestrate", "route this", "which skills apply", or when a long-running task should run as a background/ghost process instead of blocking.
+license: MIT
+compatibility: No special requirements
+metadata:
+  author: villain
+  version: "1.0"
 ---
 
 # Skill Orchestrator
 
-Ports `intelligent-skill-routing` + `ghost-runner-macro`. Replaces the `macos-custom-tools` MCP with native mechanisms: routing logic runs in-context, background dispatch uses Bash `run_in_background`, and reinforcement memory lives in `v0_memories/user/skill-outcomes.md`.
+Ports `intelligent-skill-routing` + `ghost-runner-macro`. Replaces the `macos-custom-tools` MCP with native mechanisms: routing logic runs in-context, background dispatch uses Bash `run_in_background`, and reinforcement memory lives in `agent/memory/skill-outcomes.md` (written by the `record_outcome` tool; shared with Cursor adapters).
 
 ## 1. Complexity Gate (always first)
 
@@ -23,7 +28,7 @@ Estimate before routing:
 
 For complex tasks:
 
-1. Enumerate candidate skills: built-ins from the system prompt + `Glob v0_memories/**/skills/*/SKILL.md` descriptions.
+1. Enumerate candidate skills: built-ins from the system prompt + `list_skills` / `Glob agent/skills/*/SKILL.md` descriptions.
 2. Map each task domain to exactly one skill. Common chains:
    - Agent build → `agent-loop` → (`self-evolution-engine` on gaps) → eve/ai-sdk
    - Backend/data → `backend-forge` → integration skill (neon/supabase) → charts
@@ -55,7 +60,7 @@ Do not perform these tasks directly if they are complex; your job is to orchestr
 
 ## 6. Outcome Recording (reinforcement)
 
-After every orchestrated task, append to `v0_memories/user/skill-outcomes.md`:
+After every orchestrated task, call `record_outcome` (or append to `agent/memory/skill-outcomes.md`):
 
 ```
 | date | task summary | chain used | result: ok|partial|failed | lesson |

@@ -1,6 +1,11 @@
 ---
 name: backend-forge
-description: End-to-end backend construction — architecture boundaries, relational schema design (Neon, Supabase, or SQLite), consistency enforcement, API layer scaffolding, and data dashboards. Use when designing data models, generating databases or .db files, scaffolding REST/API layers, enforcing module isolation, building admin dashboards over data, or when the user mentions "database forge", "instant database", "schema design", "backend from scratch", or "data layer".
+description: Schema design, API scaffolding, and backend architecture. Use when adding new tables, building API routes, configuring Neon databases, or writing backend queries.
+license: MIT
+compatibility: Requires Neon DB
+metadata:
+  author: villain
+  version: "1.0"
 ---
 
 # Backend Forge
@@ -63,4 +68,4 @@ The forge is not done until:
 - API routes return correct status codes for: valid input, invalid input, unauthenticated.
 - If a dashboard exists, verify it renders real data in the browser (agent-browser snapshot), not just compiles.
 
-Record the outcome in `v0_memories/user/skill-outcomes.md` per the `skill-orchestrator` convention.
+Record the outcome via `record_outcome` / `agent/memory/skill-outcomes.md` per the `skill-orchestrator` convention.

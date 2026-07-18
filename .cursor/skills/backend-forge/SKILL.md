@@ -24,4 +24,4 @@ Cursor adapter of `agent/skills/backend-forge/SKILL.md`. Read that file for the 
 - Migration applied against the real store
 - One proven write→read with counts
 - Auth and validation paths evidenced
-- Outcome logged in `.cursor/memory/skill-outcomes.md`
+- Outcome logged in `agent/memory/skill-outcomes.md`

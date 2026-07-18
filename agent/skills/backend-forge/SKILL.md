@@ -68,4 +68,4 @@ The forge is not done until:
 - API routes return correct status codes for: valid input, invalid input, unauthenticated.
 - If a dashboard exists, verify it renders real data in the browser (agent-browser snapshot), not just compiles.
 
-Record the outcome in `v0_memories/user/skill-outcomes.md` per the `skill-orchestrator` convention.
+Record the outcome via `record_outcome` / `agent/memory/skill-outcomes.md` per the `skill-orchestrator` convention.
